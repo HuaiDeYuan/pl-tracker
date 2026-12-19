@@ -78,10 +78,6 @@ main{padding:14px 14px 8px;max-width:640px;margin:0 auto}
 .stats .big.profit{color:var(--profit)}
 .stats .big.loss{color:var(--loss)}
 .stats .hint{font-size:12px;color:var(--faint)}
-.stats .row{display:flex;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
-.stats .row div{flex:1}
-.stats .row .k{font-size:11px;color:var(--muted)}
-.stats .row .v{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;margin-top:3px}
 
 /* 总账对账 */
 .balancebar{
@@ -109,9 +105,6 @@ main{padding:14px 14px 8px;max-width:640px;margin:0 auto}
 .balbox{background:var(--sub);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
 .brow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;font-size:14.5px;color:var(--muted)}
 .brow b{font-weight:650;font-variant-numeric:tabular-nums;color:var(--text);font-size:16px}
-.brow b.pos{color:var(--profit)}
-.brow b.neg{color:var(--loss)}
-.brow.tot{border-top:1px solid var(--line)}
 .brow.tot span{color:var(--text);font-weight:550}
 .brow.tot b{font-size:19px}
 
@@ -970,12 +963,11 @@ function memberMap(){
   return m;
 }
 function totals(){
-  var t = { profit: 0, loss: 0, net: 0, count: state.records.length };
+  var t = { net: 0, count: state.records.length };
   var per = {};
   for(var i=0;i<state.members.length;i++) per[state.members[i].id] = { sum: 0, n: 0 };
   for(var j=0;j<state.records.length;j++){
     var r = state.records[j];
-    if(r.amount > 0) t.profit += r.amount; else t.loss += r.amount;
     t.net += r.amount;
     if(per[r.memberId]){ per[r.memberId].sum += r.amount; per[r.memberId].n++; }
   }
@@ -1037,10 +1029,6 @@ function renderOverview(){
        +  '<div class="label">总净盈亏</div>'
        +  '<div class="big ' + cls(t.net) + '">' + (t.count ? moneySign(t.net) : "0.00") + '</div>'
        +  '<div class="hint">' + state.members.length + ' 人 · ' + t.count + ' 笔记录</div>'
-       +  '<div class="row">'
-       +    '<div><div class="k">累计盈利</div><div class="v" style="color:var(--profit)">' + money(t.profit) + '</div></div>'
-       +    '<div><div class="k">累计亏损</div><div class="v" style="color:var(--loss)">' + money(t.loss) + '</div></div>'
-       +  '</div>'
        +  balanceBar(t)
        + '</div>';
 
@@ -1369,8 +1357,6 @@ function openBalanceSheet(){
   var body = "";
 
   body += '<div class="balbox">'
-       +   '<div class="brow"><span>累计盈利（收）</span><b class="pos">' + (t.profit ? "+" + money(t.profit) : "0.00") + '</b></div>'
-       +   '<div class="brow"><span>累计亏损（支）</span><b class="neg">' + (t.loss ? "-" + money(t.loss) : "0.00") + '</b></div>'
        +   '<div class="brow tot"><span>账目合计</span><b>' + moneySign(t.net) + '</b></div>'
        + '</div>';
 
@@ -2288,7 +2274,7 @@ var MANIFEST = {
  * 策略：stale-while-revalidate —— 先用缓存立即渲染，后台静默拉新版。
  * 记账工具"打开快"比"永远最新"重要；改版后第二次打开即生效。 */
 var SW_SOURCE = [
-  'var CACHE = "pl-tracker-v6";',
+  'var CACHE = "pl-tracker-v7";',
   'var DATA_CACHE = "pl-tracker-data-v1";',
   'self.addEventListener("install", function(e){ self.skipWaiting(); });',
   'self.addEventListener("activate", function(e){',
